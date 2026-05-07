@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#2B6CB5"/>
+  <title>Allemed — Central de Exames</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div class="loading-inner">
+    <div class="loading-logo">Alle<span>med</span></div>
+    <div class="loading-tagline">Central de Exames Pernambuco</div>
+    <div class="loading-dots"><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app-hidden">
+
+  <header>
+    <div class="header-content">
+      <div class="brand">Alle<span>med</span></div>
+      <div class="user-badge"><div class="user-avatar">C</div><span>Carolina</span></div>
+    </div>
+    <nav class="nav-bar">
+      <button class="nav-item active" data-target="orcamento">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Orçamento</span>
+      </button>
+      <button class="nav-item" data-target="guia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Guia</span>
+      </button>
+      <button class="nav-item" data-target="carteirinha">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Carteirinha</span>
+      </button>
+      <button class="nav-item" data-target="recibo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l4-2 4 2 4-2 4 2V2l-4 2-4-2-4 2z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+        <span>Recibo</span>
+      </button>
+      <button class="nav-item" data-target="historico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Histórico</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ORÇAMENTO -->
+    <section id="orcamento" class="tela active">
+      <div class="page-head">
+        <h1 class="page-title">Fazer Orçamento</h1>
+        <p class="page-desc">Busque exames, compare parceiros e monte o orçamento do paciente.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Buscar Exame</div>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="inputExame" placeholder="Digite o nome do exame..." autocomplete="off"/>
+        </div>
+        <ul id="sugestoesExames" class="autocomplete-list"></ul>
+      </div>
+      <div id="resultadoOrc"></div>
+
+      <div class="card">
+        <div class="card-label">Adicionar Exame Manualmente</div>
+        <div class="manual-exam-form">
+          <div class="field"><label>Nome do exame</label><input type="text" id="manualExameNome" placeholder="Ex: Hemograma Completo" class="uppercase-field"/></div>
+          <div class="field"><label>Parceiro (opcional)</label><input type="text" id="manualExameParceiro" placeholder="Ex: Laboratório XYZ"/></div>
+          <div class="field"><label>Valor (R$)</label><input type="number" id="manualExameValor" placeholder="0.00" step="0.01"/></div>
+          <button class="btn btn-accent" onclick="adicionarExameManual()" style="width:100%;">Adicionar ao orçamento</button>
+        </div>
+      </div>
+
+      <div class="card card-highlight" id="resumo-orc-card" style="display:none;">
+        <div class="card-label">Exames Selecionados</div>
+        <ul id="listaSelecionadosOrc" class="items-list"></ul>
+        <div class="total-row">
+          <span>Total do Orçamento</span>
+          <span class="total-value">R$ <strong id="totalOrc">0,00</strong></span>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-ghost" onclick="limparOrcamento()">Limpar</button>
+          <button class="btn btn-accent" onclick="salvarOrcamento()">Salvar</button>
+        </div>
+        <div class="actions-row" style="margin-top:8px;">
+          <button class="btn btn-solid" onclick="baixarOrcamento('pdf')">Baixar PDF</button>
+          <button class="btn btn-solid" onclick="baixarOrcamento('png')">Baixar Imagem</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIA -->
+    <section id="guia" class="tela">
+      <div class="page-head">
+        <h1 class="page-title">Criar Guia</h1>
+        <p class="page-desc">Preencha os dados e gere a guia de atendimento.</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Dados do Paciente</div>
+        <div class="field"><label>Nome completo</label><input type="text" id="nomePacienteGuia" placeholder="Ex: Maria da Silva Santos" class="uppercase-field"/></div>
+        <div class="field"><label>Data do atendimento</label><input type="date" id="dataAtendimentoGuia"/></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Parceiro / Local</div>
+        <div class="field"><label>Parceiro cadastrado</label>
+          <select id="selectParceiroGuia" onchange="atualizarInfoParceiro()"><option value="">Selecione...</option></select>
+        </div>
+        <div id="parceiro-info-edit" style="display:none;">
+          <div class="field"><label>Nome do parceiro</label><input type="text" id="editNomeParceiro"/></div>
+          <div class="field"><label>Endereço</label><input type="text" id="editEnderecoParceiro"/></div>
+        </div>
+        <div id="horario-auto-field" style="display:none;" class="field">
+          <label>Horário disponível</label><select id="selectHorarioGuia"><option value="">Selecione...</option></select>
+        </div>
+        <div class="field" id="horario-manual-field"><label>Horário</label><input type="text" id="horarioManualGuia" placeholder="Ex: das 7:00 às 12:00h"/></div>
+        <div class="divider-line"></div>
+        <button class="btn btn-outline-sm" onclick="toggleManualParceiro()" id="btnToggleManual">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Inserir parceiro manualmente
+        </button>
+        <div id="parceiro-manual-wrap" style="display:none;">
+          <div class="field" style="margin-top:12px;"><label>Nome do parceiro</label><input type="text" id="manualNomeParceiro" placeholder="Ex: Clínica São José"/></div>
+          <div class="field"><label>Endereço</label><input type="text" id="manualEnderecoParceiro" placeholder="Ex: Rua da Aurora, 100"/></div>
+          <div class="field"><label>Horário</label><input type="text" id="manualHorarioParceiro" placeholder="Ex: das 7:00 às 12:00h"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Procedimentos</div>
+        <div class="input-icon-wrap">
+          <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="inputProcedimento" placeholder="Buscar procedimento..." autocomplete="off"/>
+        </div>
+        <ul id="sugestoesProcedimentos" class="autocomplete-list"></ul>
+        <ul id="listaProcedimentosGuia" class="items-list" style="margin-top:12px;"></ul>
+        <button class="btn btn-outline-sm" onclick="adicionarProcedimentoManual()" style="margin-top:10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar manualmente
+        </button>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-solid" onclick="gerarGuia('pdf')">Baixar PDF</button>
+        <button class="btn btn-solid" onclick="gerarGuia('png')">Baixar Imagem</button>
+      </div>
+    </section>
+
+    <!-- CARTEIRINHA -->
+    <section id="carteirinha" class="tela">
+      <div class="page-head">
+        <h1 class="page-title">Criar Carteirinha</h1>
+        <p class="page-desc">Gere a carteirinha do paciente no modelo oficial.</p>
+      </div>
+      <div class="card">
+        <div class="field"><label>Nome completo do paciente</label><input type="text" id="nomeCarteirinha" placeholder="Ex: Maria da Silva Santos" class="uppercase-field"/></div>
+        <div class="field"><label>Data de nascimento</label><input type="date" id="dataNascCarteirinha"/></div>
+        <div class="field"><label>Nome do responsável</label><input type="text" id="nomeResponsavelCarteirinha" placeholder="Ex: Ana da Silva" class="uppercase-field"/></div>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-solid" onclick="gerarCarteirinha('pdf')">Baixar PDF</button>
+        <button class="btn btn-solid" onclick="gerarCarteirinha('png')">Baixar Imagem</button>
+      </div>
+      <canvas id="canvas-carteirinha" style="display:none;"></canvas>
+      <div id="carteirinha-preview" class="preview-area"></div>
+    </section>
+
+    <!-- RECIBO -->
+    <section id="recibo" class="tela">
+      <div class="page-head">
+        <h1 class="page-title">Criar Recibo</h1>
+        <p class="page-desc">Emita o comprovante de pagamento.</p>
+      </div>
+      <div class="card">
+        <div class="field"><label>Nome do paciente</label><input type="text" id="nomePacienteRecibo" placeholder="Ex: Maria da Silva Santos" class="uppercase-field"/></div>
+        <div class="field">
+          <label>Exame ou serviço</label>
+          <div class="input-icon-wrap">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="inputExameRecibo" placeholder="Buscar exame..." autocomplete="off"/>
+          </div>
+          <ul id="sugestoesExamesRecibo" class="autocomplete-list"></ul>
+          <input type="text" id="exameReciboTexto" placeholder="Ou descreva o serviço..." style="margin-top:8px;"/>
+        </div>
+        <div class="field"><label>Valor pago (R$)</label><input type="number" id="valorRecibo" placeholder="250.00" step="0.01"/></div>
+        <div class="field"><label>Data do pagamento</label><input type="date" id="dataRecibo"/></div>
+        <div class="field"><label>Forma de pagamento</label>
+          <select id="formaPagtoRecibo">
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="PIX">PIX</option>
+            <option value="Cartão de Débito">Cartão de Débito</option>
+            <option value="Cartão de Crédito">Cartão de Crédito</option>
+            <option value="Transferência Bancária">Transferência Bancária</option>
+          </select>
+        </div>
+      </div>
+      <div class="card card-preview">
+        <div class="card-label">Pré-visualização</div>
+        <p id="textoReciboPreview" class="preview-text">Preencha os campos acima para visualizar.</p>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-solid" onclick="gerarRecibo('pdf')">Baixar PDF</button>
+        <button class="btn btn-solid" onclick="gerarRecibo('png')">Baixar Imagem</button>
+      </div>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section id="historico" class="tela">
+      <div class="page-head">
+        <h1 class="page-title">Histórico</h1>
+        <p class="page-desc">Orçamentos salvos nos últimos 15 dias.</p>
+      </div>
+      <div id="lista-historico"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast-bar"></div>
+
+<!-- OFFSCREEN RENDER AREA FOR PNG -->
+<div id="render-area" style="position:fixed;left:-9999px;top:0;"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
